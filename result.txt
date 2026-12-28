@@ -1,0 +1,35 @@
+HEADLINE: A logistic regression that never sees the question, the protocol or the paper and reads only surface features of the answer options picks the ideal ProtocolQA answer 39.8% of the time against a 23.2% chance rate, rising to 92.1% on the 35% of ProtocolQA questions whose ideal answer is the longest option and falling to 11.4% on the rest, with LitQA2 at 30.7% and DbQA at 30.2% over chance rates of 24.4% and 25.0%.
+
+Reproduction check against Table 1 of the LAB-Bench paper (arXiv:2407.10362):
+  LitQA2             public  199 of  248 reported  = 80.2% of the category
+  ProtocolQA         public  108 of  135 reported  = 80.0% of the category
+  DbQA               public  520 of  650 reported  = 80.0% of the category
+  CloningScenarios   public   33 of   41 reported  = 80.5% of the category
+
+Options-only accuracy, whole groups held out:
+  category               n   chance   optonly   ratio  groups  group held out
+  LitQA2               199    0.244     0.307    1.25     186  paper
+  ProtocolQA           108    0.232     0.398    1.71      41  protocol
+  DbQA                 520    0.250     0.302    1.21      10  subtask
+  CloningScenarios      33    0.226     0.152    0.67       9  plasmid
+
+Where the signal comes from (share of questions whose ideal answer is the longest option):
+  category            longest  acc if long   acc if not
+  LitQA2                0.497        0.455        0.160
+  ProtocolQA            0.352        0.921        0.114
+  DbQA                  0.487        0.213        0.386
+  CloningScenarios      0.303        0.200        0.130
+
+DbQA by subtask (groups are subtasks, so every subtask here was unseen in training):
+  dga_task                               n= 40  options-only 0.225
+  gene_location_task                     n= 40  options-only 0.225
+  mirna_targets_task                     n= 40  options-only 0.125
+  mouse_tumor_gene_sets                  n= 80  options-only 0.275
+  oncogenic_signatures_task              n= 40  options-only 0.250
+  tfbs_GTRD_task                         n= 40  options-only 0.275
+  variant_from_sequence_task             n= 80  options-only 0.338
+  variant_multi_sequence_task            n= 80  options-only 0.388
+  vax_response_task                      n= 40  options-only 0.325
+  viral_ppi_task                         n= 40  options-only 0.500
+
+Notes: no language model and no retrieval were used anywhere. Option order is never a feature, since LAB-Bench permutes options at evaluation time.
